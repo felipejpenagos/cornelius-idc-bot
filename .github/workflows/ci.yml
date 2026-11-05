@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  host-tests:
+    name: Unit tests + refactor equivalence (host simulator)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests and equivalence check
+        run: make -C sim
+      - name: Scenario play-by-play
+        run: make -C sim demo
+
+  firmware:
+    name: Compile firmware (Arduino Mega 2560)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/compile-sketches@v1
+        with:
+          fqbn: arduino:avr:mega
+          sketch-paths: |
+            - firmware/cornelius
+          libraries: |
+            - name: Servo
